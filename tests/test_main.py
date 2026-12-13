@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from io import StringIO
 from unittest.mock import patch
 
@@ -101,7 +102,7 @@ def test_plan_lists_activated_and_skipped_agents(tmp_path) -> None:
 
 
 def test_plan_pull_request_synchronize_activates_exact_expected_agents(tmp_path) -> None:
-    config_text = open("repoheart.yml", encoding="utf-8").read()
+    config_text = Path("repoheart.yml").read_text(encoding="utf-8")
     config_text = config_text.replace("    test: false", "    test: true")
     config_path = tmp_path / "repoheart.yml"
     config_path.write_text(config_text, encoding="utf-8")
