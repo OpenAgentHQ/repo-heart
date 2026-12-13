@@ -19,7 +19,6 @@ def test_load_sample_issues_opened_json() -> None:
     assert event.routing_key == "issues.opened"
 
 
-
 def test_load_sample_pull_request_synchronize_json() -> None:
     event = load_event("examples/pull_request.synchronize.json", "pull_request")
     payload = event.payload
@@ -27,8 +26,12 @@ def test_load_sample_pull_request_synchronize_json() -> None:
     assert event.repo_full_name == "example-org/example-repo"
     assert event.sender_login == "example-contributor"
     assert payload["before"] != payload["after"]
+    assert len(payload["before"]) == len(payload["after"]) == 40
+    int(payload["before"], 16)
+    int(payload["after"], 16)
     assert payload["pull_request"]["head"]["sha"] == payload["after"]
     assert payload["pull_request"]["updated_at"] > payload["pull_request"]["created_at"]
+
 
 def test_load_event_missing_file_raises() -> None:
     with pytest.raises(EventLoadError, match="not found"):
