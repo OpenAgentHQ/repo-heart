@@ -27,8 +27,8 @@ def test_load_sample_pull_request_synchronize_json() -> None:
     assert event.sender_login == "example-contributor"
     assert payload["before"] != payload["after"]
     assert len(payload["before"]) == len(payload["after"]) == 40
-    int(payload["before"], 16)
-    int(payload["after"], 16)
+    assert all(char in "0123456789abcdef" for char in payload["before"])
+    assert all(char in "0123456789abcdef" for char in payload["after"])
     assert payload["pull_request"]["head"]["sha"] == payload["after"]
     assert payload["pull_request"]["updated_at"] > payload["pull_request"]["created_at"]
 
