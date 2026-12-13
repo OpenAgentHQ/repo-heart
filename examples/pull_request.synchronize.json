@@ -1,8 +1,8 @@
 {
   "action": "synchronize",
   "number": 7,
-  "before": "abc1234def5678",
-  "after": "9999999999999999999999999999999999999999",
+  "before": "1111111111111111111111111111111111111111",
+  "after": "2222222222222222222222222222222222222222",
   "pull_request": {
     "number": 7,
     "title": "feat: add graceful error handling for missing config",
@@ -11,14 +11,14 @@
     "draft": false,
     "head": {
       "ref": "feat/graceful-config-error",
-      "sha": "9999999999999999999999999999999999999999",
+      "sha": "2222222222222222222222222222222222222222",
       "repo": {
         "full_name": "example-org/example-repo"
       }
     },
     "base": {
       "ref": "main",
-      "sha": "0000000000000000000000000000000000000000",
+      "sha": "3333333333333333333333333333333333333333",
       "repo": {
         "full_name": "example-org/example-repo"
       }
