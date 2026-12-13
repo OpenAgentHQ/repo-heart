@@ -1,7 +1,7 @@
 {
   "action": "synchronize",
   "number": 7,
-  "before": "1111111111111111111111111111111111111111",
+  "before": "abc1234def5678",
   "after": "9999999999999999999999999999999999999999",
   "pull_request": {
     "number": 7,
