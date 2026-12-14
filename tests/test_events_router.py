@@ -48,6 +48,19 @@ def test_issues_opened_routes_to_three_agents() -> None:
     assert agents == ["issue_triage", "duplicate_detection", "issue_resolution"]
 
 
+def test_pull_request_synchronize_routes_to_review_quality_security_and_test_only() -> None:
+    event = _make_event("pull_request.synchronize")
+    agents = route(event, _all_enabled_config())
+    assert agents == ["pr_review", "code_quality", "security", "test"]
+    assert "conflict_resolution" not in agents
+
+
+def test_pull_request_opened_still_routes_to_conflict_resolution() -> None:
+    event = _make_event("pull_request.opened")
+    agents = route(event, _all_enabled_config())
+    assert agents == ["pr_review", "code_quality", "security", "test", "conflict_resolution"]
+
+
 def test_workflow_run_completed_routes_to_ci_repair() -> None:
     event = _make_event("workflow_run.completed")
     agents = route(event, _all_enabled_config())

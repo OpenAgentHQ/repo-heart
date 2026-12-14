@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from io import StringIO
+from pathlib import Path
 from unittest.mock import patch
 
 from repoheart.main import main
@@ -99,6 +100,25 @@ def test_plan_lists_activated_and_skipped_agents(tmp_path) -> None:
     assert by_id["pr_review"]["activated"] is False
 
 
+def test_plan_pull_request_synchronize_activates_exact_expected_agents(tmp_path) -> None:
+    config_text = Path("repoheart.yml").read_text(encoding="utf-8")
+    config_text = config_text.replace("    test: false", "    test: true")
+    config_path = tmp_path / "repoheart.yml"
+    config_path.write_text(config_text, encoding="utf-8")
+
+    with patch.dict("os.environ", {**_CLEAN_ENV, "GITHUB_WORKSPACE": str(tmp_path)}):
+        code, out = _run(
+            "plan", "--event", "examples/pull_request.synchronize.json",
+            "--config", str(config_path),
+        )
+
+    assert code == 0, out
+    plan = json.loads(out.strip().splitlines()[0])
+    active = [agent["id"] for agent in plan["agents"] if agent["activated"]]
+    assert active == ["pr_review", "code_quality", "security", "test"]
+    assert "conflict_resolution" not in active
+
+
 def test_plan_writes_result_file_into_workspace(tmp_path) -> None:
     with patch.dict("os.environ", {**_CLEAN_ENV, "GITHUB_WORKSPACE": str(tmp_path)}):
         code, _ = _run(
@@ -148,9 +168,7 @@ def test_run_agent_not_activated_is_skipped_not_failed(tmp_path) -> None:
 def test_run_unknown_agent_exits_one() -> None:
     with patch.dict("os.environ", _CLEAN_ENV, clear=False):
         code, _ = _run(
-            "run",
-            "--event", "examples/issues.opened.json",
-            "--config", "repoheart.yml",
+            "run", "--event", "examples/issues.opened.json", "--config", "repoheart.yml",
             "--agent", "not_a_real_agent",
         )
     assert code == 1
