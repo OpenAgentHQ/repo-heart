@@ -181,3 +181,4 @@ def test_run_without_agent_flag_behaves_as_before() -> None:
         )
     assert code == 0
     assert "issue_triage" in out
+    assert "duplicate_detection" in out
