@@ -52,6 +52,10 @@ def build_provider(
             from repoheart.providers.openrouter import OpenRouterProvider
 
             return OpenRouterProvider(model, timeout=timeout)
+        case "groq":
+            from repoheart.providers.groq import GroqProvider
+
+            return GroqProvider(model, timeout=timeout)
         case "gemini":
             raise ProviderError("gemini provider is not yet implemented")
         case "local":

@@ -15,6 +15,7 @@ PROVIDERS: dict[str, str | None] = {
     "openai": "OPENAI_API_KEY",
     "gemini": "GEMINI_API_KEY",
     "openrouter": "OPENROUTER_API_KEY",
+    "groq": "GROQ_API_KEY",
     "local": None,
 }
 
@@ -25,6 +26,7 @@ DEFAULT_MODELS: dict[str, str] = {
     "openai": "gpt-4o",
     "gemini": "gemini-2.0-flash",
     "openrouter": "openai/gpt-4o",
+    "groq": "llama-3.3-70b-versatile",
     "local": "your-model",
 }
 

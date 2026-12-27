@@ -64,6 +64,20 @@ def test_build_openrouter_returns_instance() -> None:
     assert isinstance(p, OpenRouterProvider)
 
 
+def test_build_groq_returns_instance() -> None:
+    from repoheart.providers.groq import GroqProvider
+
+    fake_openai = MagicMock()
+    fake_openai.RateLimitError = type("RateLimitError", (Exception,), {})
+    fake_openai.APIStatusError = type("APIStatusError", (Exception,), {})
+    with (
+        patch.dict(sys.modules, {"openai": fake_openai}),
+        patch.dict(os.environ, {"GROQ_API_KEY": "test-key"}),
+    ):
+        p = build_provider("groq", "llama-3.3-70b-versatile")
+    assert isinstance(p, GroqProvider)
+
+
 def test_build_unknown_raises_config_error() -> None:
     with pytest.raises(ConfigError):
         build_provider("unknown", "")
