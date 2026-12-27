@@ -25,7 +25,7 @@ The default AI provider used by every agent, unless overridden per-agent under `
 
 | Field   | Type   | Default | Description |
 |---------|--------|---------|-------------|
-| `name`  | string (`opencode` \| `claude` \| `openai` \| `gemini` \| `local`) | *required, no default* | Which provider RepoHeart calls. Must match a value the corresponding credential secret is set for (see `docs/quickstart.md`). |
+| `name`  | string (`opencode` \| `claude` \| `openai` \| `openrouter` \| `groq` \| `gemini` \| `local`) | *required, no default* | Which provider RepoHeart calls. Must match a value the corresponding credential secret is set for (see `docs/quickstart.md`). |
 | `model` | string | `""` | Provider-specific model identifier (e.g. a specific Claude or GPT model string). If left empty, the provider implementation's own default model is used. |
 
 ```yaml

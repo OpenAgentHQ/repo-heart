@@ -6,7 +6,7 @@ This walks through setting up RepoHeart on a repository for the first time: addi
 
 - A GitHub repository you can push to and that has **Actions enabled** (Settings → Actions → General → "Allow all actions and reusable workflows", or your org's equivalent).
 - Permission to add repository secrets (Settings → Secrets and variables → Actions).
-- An API key for at least one supported AI provider: `opencode`, `claude` (Anthropic), `openai`, `gemini`, or a `local` model endpoint.
+- An API key for at least one supported AI provider: `opencode`, `claude` (Anthropic), `openai`, `openrouter`, `groq`, `gemini`, or a `local` model endpoint.
 
 RepoHeart runs entirely inside GitHub Actions — there's no server to deploy and no database to provision.
 
@@ -72,6 +72,8 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
 ```
 
 You don't need every trigger above — trim the `on:` block to the events you actually want RepoHeart reacting to. But note `pull_request` alone won't cover CI Repair; that agent relies on `workflow_run` events completing after your CI workflow finishes.
@@ -84,7 +86,7 @@ Create `repoheart.yml` in your repository root:
 repoheart:
 
   provider:
-    name: opencode            # opencode | claude | openai | gemini | local
+    name: opencode            # opencode | claude | openai | openrouter | groq | gemini | local
     model: your-model
 
   agents:
@@ -123,6 +125,8 @@ Go to **Settings → Secrets and variables → Actions → New repository secret
 | `opencode`                         | `OPENCODE_API_KEY`   |
 | `claude`                           | `ANTHROPIC_API_KEY`  |
 | `openai`                           | `OPENAI_API_KEY`     |
+| `openrouter`                       | `OPENROUTER_API_KEY` |
+| `groq`                             | `GROQ_API_KEY`       |
 | `gemini`                           | `GEMINI_API_KEY`     |
 | `local`                            | none (points at your own endpoint — see `docs/providers.md`) |
 
