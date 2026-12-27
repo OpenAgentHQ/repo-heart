@@ -1,0 +1,85 @@
+name: Validate Mermaid diagrams
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/diagrams/**"
+  pull_request:
+    paths:
+      - "docs/diagrams/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mermaid-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate Mermaid syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Mermaid CLI
+        run: npm install -g @mermaid-js/mermaid-cli
+
+      - name: Validate Mermaid blocks
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import glob
+          import os
+          import re
+          import subprocess
+          import sys
+          import tempfile
+
+          markdown_files = sorted(glob.glob("docs/diagrams/*.md"))
+          if not markdown_files:
+              print("No Markdown files found under docs/diagrams")
+              sys.exit(0)
+
+          failed = False
+          for markdown_file in markdown_files:
+              with open(markdown_file, encoding="utf-8") as handle:
+                  content = handle.read()
+              blocks = re.findall(r"```mermaid\s*(.*?)```", content, re.DOTALL)
+              if not blocks:
+                  print(f"No Mermaid blocks found in {markdown_file}")
+                  continue
+              for index, block in enumerate(blocks, start=1):
+                  with tempfile.NamedTemporaryFile(
+                      mode="w", suffix=".mmd", delete=False, encoding="utf-8"
+                  ) as handle:
+                      handle.write(block.strip())
+                      diagram_path = handle.name
+                  try:
+                      result = subprocess.run(
+                          ["mmdc", "-i", diagram_path, "-o", "/dev/null"],
+                          capture_output=True,
+                          text=True,
+                          check=False,
+                      )
+                  finally:
+                      os.unlink(diagram_path)
+                  if result.returncode != 0:
+                      failed = True
+                      print(f"ERROR in block {index} of {markdown_file}:")
+                      print(result.stderr or result.stdout)
+                  else:
+                      print(f"OK: {markdown_file} block {index}")
+
+          sys.exit(1 if failed else 0)
+          PY
+
+      - name: Report success
+        if: success()
+        run: echo "All Mermaid diagrams validated successfully."
